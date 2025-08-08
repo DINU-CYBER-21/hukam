@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SULA PAIR CODE</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+  />
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-image: url("https://files.catbox.moe/u2hqop.jpg");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: cover;
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .box {
+      width: 350px;
+      padding: 20px;
+      text-align: center;
+      background-color: rgba(255, 255, 255, 0.5);
+      border-radius: 10px;
+      position: relative;
+    }
+    .input-container,
+    .textarea-container {
+      margin-top: 15px;
+      max-width: 320px;
+      width: 100%;
+    }
+    .input-container input,
+    .textarea-container textarea {
+      width: 100%;
+      border-radius: 0.8rem;
+      background: #e8e8e8;
+      padding: 1rem;
+      border: none;
+      color: #5e5e5e;
+      font-size: 16px;
+      resize: vertical;
+      min-height: 50px;
+      box-sizing: border-box;
+      transition: border 0.2s ease-in-out;
+    }
+    .input-container input:focus,
+    .textarea-container textarea:focus {
+      outline: none;
+      border-left: 4px solid #ff9d9d;
+      background: #fff;
+    }
+    .input-container button {
+      margin-top: 15px;
+      padding: 1rem;
+      background: linear-gradient(135deg, #8a2be2 0%, #800080 100%);
+      font-weight: 900;
+      letter-spacing: 0.1rem;
+      text-transform: uppercase;
+      color: white;
+      border: none;
+      width: 100%;
+      border-radius: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      font-size: 16px;
+    }
+    .input-container button:hover {
+      background: linear-gradient(135deg, #a8e4a0 0%, #32cd32 100%);
+      color: red;
+    }
+    #status {
+      margin-top: 20px;
+      font-weight: bold;
+      color: black;
+      min-height: 24px;
+    }
+    @media (max-width: 500px) {
+      .box {
+        width: 90vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="box" id="box">
+      <h3>Link with phone number</h3>
+      <h6>⚙ Enter your number with country code ⚙</h6>
+      <div class="input-container">
+        <input
+          id="number"
+          type="text"
+          placeholder="+9476066xxxx"
+          autocomplete="off"
+        />
+      </div>
+
+      <h6 style="margin-top: 20px;">✉ Enter your custom connect message ✉</h6>
+      <div class="textarea-container">
+        <textarea
+          id="connectMsg"
+          placeholder="Type your connect message here"
+          rows="5"
+          autocomplete="off"
+        ></textarea>
+      </div>
+
+      <div class="input-container">
+        <button id="submit">Send Connect Message</button>
+      </div>
+
+      <div id="status"></div>
+
+      <main id="pair"></main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.0.0-alpha.1/axios.min.js"></script>
+  <script>
+    const pairDiv = document.getElementById("pair");
+    const submitBtn = document.getElementById("submit");
+    const numberInput = document.getElementById("number");
+    const connectMsgInput = document.getElementById("connectMsg");
+    const statusDiv = document.getElementById("status");
+
+    function formatNumber(input) {
+      // Remove anything except numbers
+      let num = input.replace(/[^0-9]/g, "");
+      if (num.length < 10) return null;
+      return "+" + num;
+    }
+
+    submitBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const rawNumber = numberInput.value.trim();
+      const formattedNumber = formatNumber(rawNumber);
+      const connectMsg = connectMsgInput.value.trim();
+
+      if (!formattedNumber) {
+        statusDiv.textContent = "🚫 Invalid phone number format!";
+        return;
+      }
+      if (!connectMsg) {
+        statusDiv.textContent = "❗ Please enter a connect message!";
+        return;
+      }
+
+      statusDiv.textContent = "⏳ Sending connect message... please wait.";
+
+      try {
+        const res = await axios.post("/connect", {
+          number: formattedNumber.replace("+", ""), // send number without plus
+          connectMsg: connectMsg,
+        });
+
+        if (res.data.code) {
+          pairDiv.innerHTML = `
+            <font
+              id="copy"
+              onclick="navigator.clipboard.writeText('${res.data.code}')"
+              style="color:red; font-weight:bold; cursor:pointer"
+              title="Click to copy code"
+              >CODE: <span style="color:black; font-weight:bold">${res.data.code}</span></font><br><br>
+          `;
+          statusDiv.textContent = "✅ Code received! Click the code to copy.";
+        } else {
+          statusDiv.textContent = "⚠️ No code received, check server.";
+        }
+      } catch (error) {
+        console.error(error);
+        statusDiv.textContent = "❌ Error sending request. See console.";
+      }
+    });
+  </script>
+</body>
+</html>
